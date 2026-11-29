@@ -6,6 +6,12 @@ import {
   getMeetings,
   getMeetingsTotalPages,
 } from "@/lib/meetings-db";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Meetings",
+  description: "Browse, search, and manage sacrament meeting plans.",
+};
 
 type MeetingsPageProps = {
   searchParams: Promise<{ query?: string; page?: string }>;

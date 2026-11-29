@@ -2,8 +2,12 @@ import Link from "next/link";
 import NavLinks from "./NavLinks";
 import Image from "next/image";
 import { Suspense } from "react";
+import { auth } from "@/auth";
+import SignOutButton from "./SignOutButton";
 
-export default function Header() { 
+export default async function Header() {
+    const session = await auth();
+
     return (
         <header className="border-b border-border bg-surface">
             <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
@@ -33,13 +37,21 @@ export default function Header() {
                 </Suspense>
 
                 <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
-                        SE
-                    </div>
-
-                    <span className="hidden text-sm text-text-secondary md:block">
-                        Shania Esguerra
-                    </span>
+                    {session?.user ? (
+                        <>
+                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
+                                MP
+                            </div>
+                            <SignOutButton />
+                        </>
+                    ) : (
+                        <Link
+                            href="/login"
+                            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover"
+                        >
+                            Sign in
+                        </Link>
+                    )}
                 </div>
             </div>
         </header>
