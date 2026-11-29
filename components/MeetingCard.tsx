@@ -1,12 +1,18 @@
 import Link from "next/link";
 import { SacramentMeeting } from "@/lib/types";
 import { deleteMeeting } from "@/lib/actions";
+import { auth } from "@/auth";
+import { connection } from "next/server";
 
 type MeetingCardProps = {
     meeting: SacramentMeeting;
 };
 
-export default function MeetingCard({ meeting }: MeetingCardProps) {
+export default async function MeetingCard({ meeting }: MeetingCardProps) {
+    await connection();
+    const session = await auth();
+    const canManage = Boolean(session?.user);
+
     return (
         <article className="rounded-2xl border border-border bg-surface p-5 shadow-sm transition hover:border-primary hover:shadow-md">
             <Link href={`/meetings/${meeting.id}`} className="block">
@@ -40,23 +46,25 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
                 )}
                 </div>
             </Link>
-            <div className="mt-5 flex items-center justify-between">
-                <Link
-                    className="text-sm font-medium text-primary hover:underline"
-                    href={`/meetings/${meeting.id}/edit`}
-                >
-                    Edit
-                </Link>
-                <form action={deleteMeeting}>
-                    <input type="hidden" name="id" value={meeting.id} />
-                    <button
-                        className="text-sm font-medium text-red-700 hover:underline"
-                        type="submit"
+            {canManage && (
+                <div className="mt-5 flex items-center justify-between">
+                    <Link
+                        className="text-sm font-medium text-primary hover:underline"
+                        href={`/meetings/${meeting.id}/edit`}
                     >
-                        Delete
-                    </button>
-                </form>
-            </div>
+                        Edit
+                    </Link>
+                    <form action={deleteMeeting}>
+                        <input type="hidden" name="id" value={meeting.id} />
+                        <button
+                            className="text-sm font-medium text-red-700 hover:underline"
+                            type="submit"
+                        >
+                            Delete
+                        </button>
+                    </form>
+                </div>
+            )}
         </article>
     );
 }

@@ -7,6 +7,9 @@ import {
   getMeetingsTotalPages,
 } from "@/lib/meetings-db";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { auth } from "@/auth";
+import { connection } from "next/server";
 
 export const metadata: Metadata = {
   title: "Meetings",
@@ -20,6 +23,9 @@ type MeetingsPageProps = {
 export default function MeetingsPage({ searchParams }: MeetingsPageProps) {
   return (
     <section>
+      <Suspense fallback={null}>
+        <MeetingCreateLink />
+      </Suspense>
       <div className="mb-8 max-w-md">
         <Suspense
           fallback={<p className="text-text-secondary">Loading search…</p>}
@@ -38,6 +44,24 @@ export default function MeetingsPage({ searchParams }: MeetingsPageProps) {
         <MeetingsResults searchParams={searchParams} />
       </Suspense>
     </section>
+  );
+}
+
+async function MeetingCreateLink() {
+  await connection();
+  const session = await auth();
+
+  if (!session?.user) return null;
+
+  return (
+    <div className="mb-6 flex justify-end">
+      <Link
+        href="/meetings/new"
+        className="rounded-lg bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-hover"
+      >
+        Create meeting
+      </Link>
+    </div>
   );
 }
 

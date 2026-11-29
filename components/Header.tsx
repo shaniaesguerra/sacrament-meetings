@@ -4,8 +4,10 @@ import Image from "next/image";
 import { Suspense } from "react";
 import { auth } from "@/auth";
 import SignOutButton from "./SignOutButton";
+import { connection } from "next/server";
 
 export default async function Header() {
+    await connection();
     const session = await auth();
 
     return (
